@@ -1,0 +1,133 @@
+[
+  {
+    "id": "CG_ISL_001",
+    "category": "Greeting",
+    "chhattisgarhi_devanagari": "जय जोहार, कइसे हस?",
+    "chhattisgarhi_roman": "Jai Johar, kaise has?",
+    "english_meaning": "Greetings / Hello, how are you?",
+    "isl_gloss_sequence": [
+      "NAMASTE / JOHAR",
+      "YOU",
+      "HOW",
+      "QUESTION_NON_MANUAL"
+    ],
+    "non_manual_markers": "Raised eyebrows on HOW, slight head tilt forward, warm facial expression",
+    "spatial_anchor": "Neutral chest space",
+    "verified_by_native_speaker": false,
+    "verified_by_isl_signer": false
+  },
+  {
+    "id": "CG_ISL_002",
+    "category": "Introduction",
+    "chhattisgarhi_devanagari": "मोर नाव आदित्य हे।",
+    "chhattisgarhi_roman": "Mor naav Aditya he.",
+    "english_meaning": "My name is Aditya.",
+    "isl_gloss_sequence": [
+      "MY",
+      "NAME",
+      "FS:A-D-I-T-Y-A"
+    ],
+    "non_manual_markers": "Neutral statement nod at end",
+    "spatial_anchor": "Index point to chest (MY), fingerspell at shoulder height",
+    "verified_by_native_speaker": false,
+    "verified_by_isl_signer": false
+  },
+  {
+    "id": "CG_ISL_003",
+    "category": "Deictic / Spatial",
+    "chhattisgarhi_devanagari": "वो आदमी ह उहां खड़े हे।",
+    "chhattisgarhi_roman": "Vo aadmi ha uhaan khade he.",
+    "english_meaning": "That man is standing over there.",
+    "isl_gloss_sequence": [
+      "IX-loc(right):MAN",
+      "THERE",
+      "STAND"
+    ],
+    "non_manual_markers": "Eye gaze directed toward right spatial locus before pointing",
+    "spatial_anchor": "Establish locus at +45 deg right; maintain reference",
+    "verified_by_native_speaker": false,
+    "verified_by_isl_signer": false
+  },
+  {
+    "id": "CG_ISL_004",
+    "category": "Navigation / Civic",
+    "chhattisgarhi_devanagari": "अस्पताल कोन डहर हे?",
+    "chhattisgarhi_roman": "Aspataal kon dahar he?",
+    "english_meaning": "Which direction is the hospital?",
+    "isl_gloss_sequence": [
+      "HOSPITAL",
+      "WHERE / WHICH-DIRECTION",
+      "QUESTION_NON_MANUAL"
+    ],
+    "non_manual_markers": "Furrowed brows (Wh-question), shoulders slightly raised",
+    "spatial_anchor": "Cross-sign on upper arm (HOSPITAL), sweeping palm scan",
+    "verified_by_native_speaker": false,
+    "verified_by_isl_signer": false
+  },
+  {
+    "id": "CG_ISL_005",
+    "category": "Emergency / Safety",
+    "chhattisgarhi_devanagari": "मोला मदद के जरूरत हे, जल्दी आ।",
+    "chhattisgarhi_roman": "Mola madad ke jarurat he, jaldi aa.",
+    "english_meaning": "I need help, come quickly.",
+    "isl_gloss_sequence": [
+      "HELP-ME",
+      "NEED",
+      "COME-HERE",
+      "FAST"
+    ],
+    "non_manual_markers": "Urgent/tense facial expression, rapid sign repetition on FAST",
+    "spatial_anchor": "Directional movement of HELP and COME toward signer's chest",
+    "verified_by_native_speaker": false,
+    "verified_by_isl_signer": false
+  },
+  {
+    "id": "CG_ISL_006",
+    "category": "Daily Life",
+    "chhattisgarhi_devanagari": "तैं खाना खा डारे हस का?",
+    "chhattisgarhi_roman": "Tain khaana khaa daare has ka?",
+    "english_meaning": "Have you already eaten food?",
+    "isl_gloss_sequence": [
+      "YOU",
+      "FOOD",
+      "EAT",
+      "FINISH",
+      "QUESTION_NON_MANUAL"
+    ],
+    "non_manual_markers": "Raised eyebrows (Yes/No question), chin slightly tucked",
+    "spatial_anchor": "Neutral signing space",
+    "verified_by_native_speaker": false,
+    "verified_by_isl_signer": false
+  },
+  {
+    "id": "CG_ISL_007",
+    "category": "Acknowledgment",
+    "chhattisgarhi_devanagari": "ठीक हे, मैं समझ गेंव।",
+    "chhattisgarhi_roman": "Theek he, main samajh genv.",
+    "english_meaning": "Okay, I understood.",
+    "isl_gloss_sequence": [
+      "OKAY",
+      "I",
+      "UNDERSTAND"
+    ],
+    "non_manual_markers": "Affirmative head nod, relaxed brow",
+    "spatial_anchor": "Temple-to-forward tap for UNDERSTAND",
+    "verified_by_native_speaker": false,
+    "verified_by_isl_signer": false
+  },
+  {
+    "id": "CG_ISL_008",
+    "category": "Negation",
+    "chhattisgarhi_devanagari": "मोला नई पता हे।",
+    "chhattisgarhi_roman": "Mola nai pataa he.",
+    "english_meaning": "I do not know.",
+    "isl_gloss_sequence": [
+      "I",
+      "KNOW-NOT"
+    ],
+    "non_manual_markers": "Side-to-side headshake synchronized with sign",
+    "spatial_anchor": "Hand moves away from forehead with palm twist",
+    "verified_by_native_speaker": false,
+    "verified_by_isl_signer": false
+  }
+]

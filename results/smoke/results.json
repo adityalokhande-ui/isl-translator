@@ -1,0 +1,46 @@
+{
+  "split": "signer-independent",
+  "n_train": 122,
+  "n_val": 22,
+  "n_test": 72,
+  "labels": [
+    "SIGN0",
+    "SIGN1",
+    "SIGN2",
+    "SIGN3",
+    "SIGN4",
+    "SIGN5"
+  ],
+  "results": [
+    {
+      "model": "rf",
+      "accuracy": 1.0,
+      "macro_f1": 1.0,
+      "train_s": 0.4660172462463379,
+      "infer_ms": 44.4322600000002
+    },
+    {
+      "model": "svm",
+      "accuracy": 1.0,
+      "macro_f1": 1.0,
+      "train_s": 0.05341148376464844,
+      "infer_ms": 0.7934133333340773
+    },
+    {
+      "model": "gru",
+      "accuracy": 1.0,
+      "macro_f1": 1.0,
+      "train_s": 1.5669841766357422,
+      "infer_ms": 1.109943333328071,
+      "best_val_acc": 1.0
+    },
+    {
+      "model": "transformer",
+      "accuracy": 1.0,
+      "macro_f1": 1.0,
+      "train_s": 3.8863959312438965,
+      "infer_ms": 0.4120500000074875,
+      "best_val_acc": 1.0
+    }
+  ]
+}

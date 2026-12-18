@@ -1,0 +1,31 @@
+# Local Python
+.venv/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+
+# Datasets and generated training data (kept on disk, not in Git)
+data/raw/
+*.npy
+*.npz
+training/prepared_dataset/
+training/isl_letters/prepared_dataset/
+training/isl_letters/dataset/
+training/isl_letters/ISLdataset*/
+training/isl_letters/ISLdataset*.zip
+training/models/
+*.task
+
+# Large media / archives
+*.webm
+*.mp4
+*.mov
+*.zip
+
+# Local environment and editor files
+.env
+.env.*
+.vercel/
+.vscode/
+.DS_Store
+Thumbs.db

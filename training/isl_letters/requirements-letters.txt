@@ -1,0 +1,4 @@
+# In addition to the main training requirements (numpy, scikit-learn, opencv-python-headless, torch):
+torchvision
+onnx
+onnxruntime

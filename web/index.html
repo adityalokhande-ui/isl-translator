@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description"
+    content="SignSpeak v2 — Advanced real-time ASL sign language recognition with AI hand tracking, word prediction, practice mode, and text-to-speech.">
+  <title>SignSpeak v2 — Advanced ASL Recognition & Speech</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js" crossorigin="anonymous"></script>
+</head>
+
+<body>
+
+  <!-- Particle & BG Canvases -->
+  <canvas id="particle-canvas"></canvas>
+
+  <!-- ─── Header ──────────────────────────────────── -->
+  <header class="header">
+    <div class="header-left">
+      <div class="logo">🤟</div>
+      <div>
+        <h1>SignSpeak <sup style="font-size:10px; opacity:0.5;">v2</sup></h1>
+        <span class="header-subtitle">Advanced ASL Recognition & Speech</span>
+      </div>
+    </div>
+    <div class="header-right">
+      <span class="fps-counter" id="fps-counter">0 FPS</span>
+      <div class="status-badge">
+        <span class="status-dot" id="status-dot"></span>
+        <span id="status-text">Ready</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- ─── Mode Bar ────────────────────────────────── -->
+  <nav class="mode-bar">
+    <button class="mode-btn active" data-mode="recognize">🔤 Recognition</button>
+    <button class="mode-btn" data-mode="practice">🎓 Practice</button>
+    <button class="mode-btn" data-mode="stats">📊 Statistics</button>
+  </nav>
+
+  <!-- ─── Main Content ────────────────────────────── -->
+  <main class="main-content">
+
+    <!-- ═══════════════ RECOGNITION VIEW ═══════════════ -->
+    <div class="view active" id="view-recognize">
+
+      <!-- Webcam -->
+      <section class="card webcam-section">
+        <div class="card-header">
+          <h2>📷 Camera Feed</h2>
+          <div class="card-header-actions">
+            <button class="btn-icon" id="fullscreenBtn" title="Fullscreen">⛶</button>
+          </div>
+        </div>
+        <div class="video-container">
+          <video id="webcam" autoplay playsinline muted></video>
+          <canvas id="overlay"></canvas>
+          <div class="video-placeholder" id="video-placeholder">
+            <div class="ph-icon">🤚</div>
+            <p>Click <strong>Start Camera</strong> to begin</p>
+          </div>
+        </div>
+
+        <!-- Word Prediction Bar -->
+        <div class="prediction-bar" id="prediction-bar">
+          <span class="prediction-label">💡 Word suggestions appear here</span>
+        </div>
+
+        <div class="camera-controls">
+          <button class="btn btn-primary" id="startBtn">▶ Start Camera</button>
+          <div class="auto-speak-toggle">
+            <span>Auto-Speak</span>
+            <label class="toggle-switch">
+              <input type="checkbox" id="auto-speak-toggle">
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+        </div>
+      </section>
+
+      <!-- Detection Panel -->
+      <section class="card detection-panel">
+        <div class="card-header">
+          <h2>🔤 Detected Letter</h2>
+        </div>
+        <div class="detection-body">
+          <div class="detected-letter" id="detected-letter">—</div>
+        </div>
+        <div class="alt-candidates" id="alt-candidates"></div>
+        <div class="confidence-bar">
+          <span class="confidence-label">Confidence</span>
+          <div class="confidence-track">
+            <div class="confidence-fill" id="confidence-fill"></div>
+          </div>
+          <span class="confidence-value" id="confidence-value">0%</span>
+        </div>
+        <div class="finger-states" id="finger-states">
+          <span class="finger-label">No hand detected</span>
+        </div>
+      </section>
+
+      <!-- Output / TTS -->
+      <section class="card output-section">
+        <div class="card-header">
+          <h2>💬 Text Output</h2>
+          <div class="card-header-actions">
+            <button class="btn-icon" id="copyBtn" title="Copy">📋</button>
+            <button class="btn-icon" id="exportBtn" title="Export .txt">💾</button>
+          </div>
+        </div>
+        <div class="text-display placeholder" id="text-display">
+          Start signing to see text here...<span class="text-cursor"></span>
+        </div>
+        <div class="tts-controls">
+          <div class="tts-row">
+            <button class="btn btn-accent" id="speakBtn">🔊 Speak</button>
+            <button class="btn btn-secondary" id="stopSpeakBtn">⏹ Stop</button>
+            <button class="btn btn-danger" id="clearBtn">🗑 Clear</button>
+          </div>
+          <div class="tts-row">
+            <select class="voice-select" id="voice-select">
+              <option>Loading voices...</option>
+            </select>
+          </div>
+          <div class="tts-row">
+            <div class="speed-control">
+              <span>Speed</span>
+              <input type="range" id="speed-slider" min="0.5" max="2" step="0.1" value="1">
+              <span class="speed-value" id="speed-value">1x</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Tabs -->
+      <section class="card tabs-section">
+        <div class="tab-header">
+          <button class="tab-btn active" data-tab="tab-history">📜 History</button>
+          <button class="tab-btn" data-tab="tab-guide">📖 Letter Guide (A-Z)</button>
+        </div>
+        <div class="tab-panel active" id="tab-history">
+          <div class="history-list" id="history-list">
+            <p class="history-empty">Recognized letters will appear here...</p>
+          </div>
+        </div>
+        <div class="tab-panel" id="tab-guide">
+          <div class="letter-guide" id="letter-guide"></div>
+        </div>
+      </section>
+
+    </div>
+
+    <!-- ═══════════════ PRACTICE VIEW ═══════════════ -->
+    <div class="view" id="view-practice">
+
+      <section class="card webcam-section">
+        <div class="card-header">
+          <h2>📷 Camera Feed</h2>
+        </div>
+        <div class="video-container">
+          <video id="webcam-practice" autoplay playsinline muted></video>
+          <canvas id="overlay-practice"></canvas>
+          <div class="video-placeholder" style="display:flex;">
+            <div class="ph-icon">🎓</div>
+            <p>Use the camera from <strong>Recognition</strong> mode</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="card" style="grid-column: 2; grid-row: 1 / 3;">
+        <div class="card-header">
+          <h2>🎓 Practice Mode</h2>
+        </div>
+        <div class="card-body">
+          <div class="practice-layout" style="grid-template-columns: 1fr;">
+            <div class="practice-target">
+              <div class="practice-letter-target" id="practice-letter">A</div>
+              <p class="practice-instruction" id="practice-instruction">Sign the letter "A" — (1/26)</p>
+            </div>
+            <div class="practice-result">
+              <div class="practice-feedback" id="practice-feedback">👀</div>
+              <p id="practice-result-text" style="color:var(--text-secondary); font-size:14px;">Show the gesture...</p>
+              <div class="practice-controls">
+                <button class="btn btn-secondary" id="skipBtn">⏭ Skip</button>
+                <button class="btn btn-primary" id="restartBtn">🔄 Restart</button>
+              </div>
+            </div>
+            <div class="practice-progress" id="practice-progress"></div>
+          </div>
+        </div>
+      </section>
+
+    </div>
+
+    <!-- ═══════════════ STATS VIEW ═══════════════ -->
+    <div class="view" id="view-stats">
+
+      <section class="card" style="grid-column: 1 / -1;">
+        <div class="card-header">
+          <h2>📊 Session Statistics</h2>
+        </div>
+        <div class="card-body">
+          <div class="stats-grid">
+            <div class="stat-card">
+              <div class="stat-value" id="stat-total">0</div>
+              <div class="stat-label">Total Recognized</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-value" id="stat-lpm">0</div>
+              <div class="stat-label">Letters/Minute</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-value" id="stat-session">0m</div>
+              <div class="stat-label">Session Time</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-value" id="stat-accuracy">—</div>
+              <div class="stat-label">Avg Confidence</div>
+            </div>
+          </div>
+
+          <h3 style="font-size:14px; margin-bottom:12px; color:var(--text-secondary);">Letter Heatmap</h3>
+          <div class="letter-heatmap" id="letter-heatmap"></div>
+        </div>
+      </section>
+
+    </div>
+
+  </main>
+
+  <!-- Fullscreen Overlay -->
+  <div class="fullscreen-overlay-info">
+    <div class="fullscreen-letter" id="fs-letter">—</div>
+    <div class="fullscreen-text" id="fs-text">...</div>
+    <button class="btn btn-secondary"
+      onclick="document.body.classList.remove('fullscreen-active'); document.exitFullscreen?.();"
+      style="margin-top:10px;">Exit Fullscreen</button>
+  </div>
+
+  <!-- Scripts -->
+  <script src="words.js"></script>
+  <script src="gesture-classifier.js"></script>
+  <script src="app.js"></script>
+
+</body>
+
+</html>
