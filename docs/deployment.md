@@ -1,5 +1,14 @@
 # Deployment and publishing
 
+## Live deployment (done)
+
+- GitHub repository: <https://github.com/adityalokhande-ui/isl-translator>
+- Vercel project: `sign-and-see/isl-translator`, connected to the GitHub repo with Root Directory `web` and Production Branch `main`.
+- Live URLs:
+  - ASL page: <https://isl-translator-alpha.vercel.app/>
+  - ASL + ISL letters page: <https://isl-translator-alpha.vercel.app/with-isl.html>
+- Pushing to `main` on GitHub automatically redeploys the site from `web/`.
+
 ## 1. Run the website locally
 
 Camera access needs `localhost` or HTTPS, so do not open the HTML files directly from File Explorer.

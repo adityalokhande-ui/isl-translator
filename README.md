@@ -1,5 +1,10 @@
 # ISL to Chhattisgarhi/English translator (minor project)
 
+Live site (Vercel, `web/` folder):
+- ASL page: https://isl-translator-alpha.vercel.app/
+- ASL + ISL letters page: https://isl-translator-alpha.vercel.app/with-isl.html
+- Source: https://github.com/adityalokhande-ui/isl-translator
+
 Status (December 2026):
 
 - **M0** — base Hugging Face Space copied in `web/` (ASL page, files untouched; see `NOTICE.md`).
