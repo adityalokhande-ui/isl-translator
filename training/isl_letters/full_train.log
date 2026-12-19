@@ -1,0 +1,12 @@
+Device: cpu
+Train: 8040 samples (6240 letters + 1800 no_sign)
+Validation: 2900 samples (2600 letters + 300 no_sign)
+Epoch 01/16 [  78.0s] train loss=1.2823 acc=0.6974 | val loss=0.8420 acc=0.9252 | ref-photo acc=4.3% (1/23)
+Epoch 02/16 [ 134.2s] train loss=0.8209 acc=0.8333 | val loss=0.7769 acc=0.9428 | ref-photo acc=4.3% (1/23)
+Epoch 03/16 [ 216.0s] train loss=0.7555 acc=0.8520 | val loss=0.7261 acc=0.9483 | ref-photo acc=4.3% (1/23)
+Epoch 04/16 [ 314.6s] train loss=0.5542 acc=0.9172 | val loss=0.6264 acc=0.9686 | ref-photo acc=17.4% (4/23)
+Epoch 05/16 [ 405.5s] train loss=0.4873 acc=0.9550 | val loss=0.5851 acc=0.9766 | ref-photo acc=13.0% (3/23)
+Epoch 06/16 [ 507.7s] train loss=0.4655 acc=0.9650 | val loss=0.5578 acc=0.9862 | ref-photo acc=8.7% (2/23)
+Epoch 07/16 [ 603.9s] train loss=0.4514 acc=0.9772 | val loss=0.5420 acc=0.9890 | ref-photo acc=13.0% (3/23)
+Epoch 08/16 [ 730.3s] train loss=0.4429 acc=0.9801 | val loss=0.5338 acc=0.9914 | ref-photo acc=13.0% (3/23)
+Epoch 09/16 [ 820.4s] train loss=0.4380 acc=0.9854 | val loss=0.5296 acc=0.9924 | ref-photo acc=13.0% (3/23)

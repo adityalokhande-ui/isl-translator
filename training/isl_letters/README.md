@@ -1,29 +1,85 @@
 # ISL letters: train an image model and plug it into the ASL page
 
-Your two scripts (`prepare_dataset.py`, `train.py`) are used unchanged. ASL stays the original rule-based
-classifier; ISL is a trained MobileNetV3 image model running in the browser (ONNX Runtime Web).
+ASL stays the original rule-based classifier. ISL is a trained 160×160 MobileNetV3-small image
+classifier (27 classes: `a`–`z` + `no_sign`) exported to ONNX and run in the browser with ONNX
+Runtime Web. Most ISL signs use two hands, so the browser collects both detected hands into one
+padded square crop and classifies that crop.
 
-1. Put your ISL alphabet images here: `dataset/a/*.jpg ... dataset/z/*.jpg` (and optionally `background_images/`).
-   `prepare_dataset.py` needs at least train + validation images per class (default 350 + 80). For a quick first try:
-   `--train-per-class 150 --validation-per-class 40`.
-2. `pip install -r requirements-letters.txt` (first `train.py` run downloads the pretrained MobileNet weights, so be online).
-3. `python prepare_dataset.py --source dataset --output prepared_dataset`
-   (If `background_images/` does not exist the script simply generates its own backgrounds; it does not fail.)
-4. `python train.py --dataset prepared_dataset --epochs 8`   (slow on a CPU laptop; use `--epochs 3` first, or Google Colab)
-   If `train.py` fails at the very end during the ONNX export, nothing is lost: the best weights are already saved in
-   `isl_model_best.pt`. Send the error text instead of retraining.
-5. Copy `isl_model.onnx` and `class_labels.json` into `web/isl_model/`.
-6. Optional check: `python check_model.py --model isl_model.onnx --labels class_labels.json --image some_hand.jpg`
-7. In `web/`: `python -m http.server 8000`, open http://localhost:8000/with-isl.html, click **ISL**.
-   (`http://localhost:8000/` is still your untouched ASL page.)
+## Current pipeline
 
-Try-and-error knobs in ISL mode (the small box shows exactly what the model sees):
-mirror input, crop padding, minimum confidence. Change one at a time and watch the top-3 line.
+| File | Purpose |
+|---|---|
+| `letters_data.py` | Dataset: splits the Kaggle photos into train / held-out end-of-class frames, segments skin-coloured hands without the old dark halo, composites them onto generated room/cloth-like backgrounds, adds crop/colour/rotation/blur augmentation, `no_sign` negatives, and a deterministic background-shifted validation set. |
+| `train_letters.py` | Trains MobileNetV3-small (head frozen for 3 epochs, then fine-tuned), selects the best checkpoint on background-shifted validation, then exports ONNX + labels and writes metrics. |
+| `export_model.py` | Exports a saved `isl_model_best.pt` checkpoint to ONNX + labels when a run is stopped early. |
+| `eval_letters.py` | Independent ONNX Runtime evaluation: studio sanity check + the 23 reference photos in `data/sample_letter_photos/` (raw, padded, mirrored). |
+| `test_letters_pipeline.py` | CPU unit tests for the data pipeline (no training). |
+| `prepare_dataset.py`, `train.py`, `check_dataset.py`, `check_model.py`, `prepare_photos.py` | Older pipeline (composite dataset folder + `ImageFolder` training). Kept for reference; the bundled model was trained with `train_letters.py`. |
 
-Caution: validation accuracy here is measured on the SAME kind of synthetic composites it trained on, so it will look
-better than live webcam accuracy. Judge the model with the live prompted test (20 trials per letter, a signer not in
-the training images).
+## Reproduce the bundled model
 
-What was verified: your two scripts are unchanged; `prepare_dataset.py` ran on fake images; the browser code's ONNX call
-matches Python to ~4e-8 on a dummy model; unit tests pass with your real ASL files. NOT verified: `train.py` itself (no PyTorch here),
-the real model's accuracy, and the page in a live browser.
+Use the virtual environment with PyTorch, torchvision, OpenCV, scikit-learn, ONNX, onnxruntime and
+MediaPipe (`C:\Users\HP\.venv\Scripts\python.exe` on this PC; the CUDA build there was used for
+the bundle, and the script falls back to CPU if CUDA is unavailable).
+
+The raw Kaggle folders are uppercase `A..Z` with digits and extra photos; the clean lowercase
+hardlinked staging copy lives in `dataset_arc/` and is ignored by Git. Do not commit datasets,
+`.pt` checkpoints or logs.
+
+```powershell
+cd C:\isl-translator\training\isl_letters
+
+# CPU pipeline tests (seconds)
+& "C:\Users\HP\.venv\Scripts\python.exe" test_letters_pipeline.py
+
+# Full run used for the bundled model. On the RTX 5050 Laptop GPU: ~85 s for epoch 1,
+# ~65 s per later epoch. It can be stopped with Ctrl+C after a good epoch; the best
+# checkpoint is saved as isl_model_best.pt every time background-shifted val improves.
+& "C:\Users\HP\.venv\Scripts\python.exe" train_letters.py --source dataset_arc --epochs 24 --frozen-epochs 3 --max-train-per-class 240 --no-sign-train 1800 --no-sign-val 300 --batch-size 64 --workers 2
+
+# If stopped early, export the best checkpoint (or run full export at the end of training):
+& "C:\Users\HP\.venv\Scripts\python.exe" export_model.py --checkpoint isl_model_best.pt --output isl_model.onnx --labels class_labels.json
+
+# Honest independent ONNX check (studio sanity + 23 reference photos, ~1 min on CPU):
+& "C:\Users\HP\.venv\Scripts\python.exe" eval_letters.py --model isl_model.onnx --labels class_labels.json --out eval_onnx_report.json
+```
+
+Then copy `isl_model.onnx` and `class_labels.json` into `web/isl_model/`, bump `ASSET_VERSION`
+in `web/isl-letters.js` and the `?v=` on the script tag in `web/with-isl.html` (cache-busting),
+and open `http://localhost:8000/with-isl.html` with a local static server from `web/`.
+
+## Verified status of the bundled model (December 2026)
+
+- The bundled `web/isl_model/isl_model.onnx` (6,191,748 bytes) is the **epoch-16 checkpoint** of
+  the 24-epoch command above. Training was stopped at epoch 17 to free RAM; **the last 7 epochs
+  were not run** and `isl_metrics.json` was not regenerated by `train_letters.py` for this run.
+- Train split: 8,040 samples (240 per letter = 6,240 + 1,800 `no_sign`). Validation: 2,900 raw
+  studio frames + 2,900 background-shifted frames (letters + 300 `no_sign`).
+- Epoch 16: **99.48% raw studio**, **98.97% background-shifted** validation; epoch 17 was
+  99.38% / 98.93%. Studio frames are near-duplicates of the same signer/backdrop, so these are
+  leakage-prone sanity numbers, **not** live-webcam accuracy.
+- Independent 23 reference photos (never used in training; 22 have a MediaPipe hand detection):
+  **5/23 = 21.7%** full-frame, **7–8/22 = 31.8–36.4%** with MediaPipe hand crops
+  (pad 0.5/0.3 = 7/22, pad 0.6/0.35/0.2 = 8/22, pad 0.3 = 7/22; mirror TTA did not improve).
+- Headless Chrome fake-webcam E2E with final defaults (pad 0.30, threshold 0.40): A 85% (2 hands),
+  B 74% (1 hand — MediaPipe merges the touching hands), L 95%, Z 93%; a reference-photo L feed
+  shows stable **L at 46%** instead of a blank `—`; text updates, switching back to ASL restores
+  its original classifier/MediaPipe options, zero console/page errors. Unit/hook tests:
+  `node tests/test_isl_letters.js` from `web/` → 9 groups pass.
+
+Ignore the old 8-epoch 1.0000 figures from earlier notes: that model was trained on composites
+built from the same source frames and did not hold up; it has been replaced by the checkpoint
+above. Extra Kaggle photos in C/I/O/V and digits/`C supplies` were excluded.
+
+## Browser tuning
+
+In ISL mode the tuning panel above the camera shows exactly what the model sees, plus
+`Hands: n/2` and the top-3 scores. Sliders: crop padding (default 0.30; lower to 0.20 if the hand
+is cut off at the frame edge or looks small), minimum confidence (default 0.40), mirror input.
+The top guess is displayed as a pulsing pending letter with its percentage even below the
+threshold; only guesses at/above the threshold held for 5 model frames become stable and are
+added to the transcript. `no_sign` frames report as no-sign instead of a letter.
+
+Caution: with 21.7–36.4% on independent reference photos, this model is **not yet reliable for
+arbitrary real signers/backgrounds**. Resume the remaining epochs (CUDA PyTorch is still
+installed) and/or collect real webcam data per letter before treating it as a finished recogniser.

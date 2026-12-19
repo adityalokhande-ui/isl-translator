@@ -10,9 +10,17 @@ data/raw/
 *.npz
 training/prepared_dataset/
 training/isl_letters/prepared_dataset/
+training/isl_letters/prepared_dataset*/
 training/isl_letters/dataset/
+training/isl_letters/dataset_arc/
 training/isl_letters/ISLdataset*/
 training/isl_letters/ISLdataset*.zip
+training/isl_letters/isl_model_best.pt
+training/isl_letters/isl_model.onnx
+training/isl_letters/class_labels.json
+training/isl_letters/pilot_best.pt
+training/isl_letters/pilot_model.onnx
+training/isl_letters/eval_onnx_report.json
 training/models/
 *.task
 

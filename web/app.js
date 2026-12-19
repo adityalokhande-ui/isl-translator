@@ -154,9 +154,11 @@ const App = (() => {
     function onResults(results) {
         ctx.clearRect(0, 0, canvasEl.width, canvasEl.height);
 
-        if (results.multiHandLandmarks && results.multiHandLandmarks.length > 0) {
-            const landmarks = results.multiHandLandmarks[0];
-            drawHand(landmarks);
+        // maxNumHands is 1 for ASL; in ISL mode it is 2 so every detected hand is drawn and cropped.
+        const detectedHands = results.multiHandLandmarks || [];
+        if (detectedHands.length > 0) {
+            detectedHands.forEach(drawHand);
+            const landmarks = detectedHands[0];
             const result = classifier.classify(landmarks);
             updateDetectionUI(result);
 
